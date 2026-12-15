@@ -43,7 +43,7 @@ class OverlayService : Service(), VoiceController.Listener {
     }
 
     private fun startInForeground() {
-        val nm = getSystemService(NotificationManager::class.java)
+        val nm = getSystemService(NotificationManager::class.java)!!
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, "Jarvis", NotificationManager.IMPORTANCE_LOW)
         )

@@ -30,27 +30,27 @@ class MainActivity : Activity(), VoiceController.Listener {
         setContentView(R.layout.activity_main)
         settings = Settings(this)
 
-        status = findViewById(R.id.status)
-        log = findViewById(R.id.log)
-        logScroll = findViewById(R.id.log_scroll)
-        talk = findViewById(R.id.talk)
+        status = view(R.id.status)
+        log = view(R.id.log)
+        logScroll = view(R.id.log_scroll)
+        talk = view(R.id.talk)
 
         talk.setOnClickListener { withMic { jarvis.toggle() } }
-        findViewById<Button>(R.id.send).setOnClickListener {
-            val box = findViewById<EditText>(R.id.typed)
+        view<Button>(R.id.send).setOnClickListener {
+            val box = view<EditText>(R.id.typed)
             jarvis.send(box.text.toString())
             box.setText("")
         }
-        findViewById<Button>(R.id.new_chat).setOnClickListener {
+        view<Button>(R.id.new_chat).setOnClickListener {
             jarvis.newConversation()
             log.text = ""
         }
-        findViewById<Button>(R.id.overlay).setOnClickListener { startOverlay() }
+        view<Button>(R.id.overlay).setOnClickListener { startOverlay() }
 
-        val key = findViewById<EditText>(R.id.api_key)
-        val model = findViewById<EditText>(R.id.model)
-        val lang = findViewById<RadioGroup>(R.id.language)
-        val web = findViewById<CheckBox>(R.id.web_search)
+        val key = view<EditText>(R.id.api_key)
+        val model = view<EditText>(R.id.model)
+        val lang = view<RadioGroup>(R.id.language)
+        val web = view<CheckBox>(R.id.web_search)
         key.setText(settings.apiKey)
         model.setText(settings.model)
         web.isChecked = settings.webSearch
@@ -61,7 +61,7 @@ class MainActivity : Activity(), VoiceController.Listener {
                 else -> R.id.lang_uz
             }
         )
-        findViewById<Button>(R.id.save).setOnClickListener {
+        view<Button>(R.id.save).setOnClickListener {
             settings.apiKey = key.text.toString()
             settings.model = model.text.toString()
             settings.webSearch = web.isChecked
@@ -73,15 +73,17 @@ class MainActivity : Activity(), VoiceController.Listener {
             jarvis.reloadSettings()
             Toast.makeText(this, "Saqlandi", Toast.LENGTH_SHORT).show()
         }
-        findViewById<View>(R.id.settings_panel).visibility =
+        view<View>(R.id.settings_panel).visibility =
             if (settings.apiKey.isBlank()) View.VISIBLE else View.GONE
-        findViewById<Button>(R.id.toggle_settings).setOnClickListener {
-            val p = findViewById<View>(R.id.settings_panel)
+        view<Button>(R.id.toggle_settings).setOnClickListener {
+            val p = view<View>(R.id.settings_panel)
             p.visibility = if (p.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
 
         handleAssist(intent)
     }
+
+    private fun <T : View> view(id: Int): T = findViewById<T>(id)!!
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
