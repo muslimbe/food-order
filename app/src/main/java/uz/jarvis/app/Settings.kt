@@ -23,4 +23,18 @@ class Settings(context: Context) {
     var webSearch: Boolean
         get() = prefs.getBoolean("web_search", true)
         set(v) = prefs.edit().putBoolean("web_search", v).apply()
+
+    /** Address of the Jarvis relay, e.g. https://jarvis-relay.onrender.com */
+    var relayUrl: String
+        get() = prefs.getString("relay_url", "") ?: ""
+        set(v) = prefs.edit().putString("relay_url", v.trim().trimEnd('/')).apply()
+
+    /** JARVIS_PHONE_KEY from the relay's settings. */
+    var phoneKey: String
+        get() = prefs.getString("phone_key", "") ?: ""
+        set(v) = prefs.edit().putString("phone_key", v.trim()).apply()
+
+    var bridgeOn: Boolean
+        get() = prefs.getBoolean("bridge_on", false)
+        set(v) = prefs.edit().putBoolean("bridge_on", v).apply()
 }

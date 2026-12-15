@@ -1,52 +1,114 @@
 # Jarvis
 
-Claude asosidagi, ovoz bilan boshqariladigan Android yordamchi. Boshqa ilovalar
-ochiq turganda ham suzuvchi "J" tugmasi orqali ishlaydi.
+Claude bilan telefoningizni boshqarish uchun Android ilova. Asosiy rejimda u
+Claude Duet uchun MCP konnektori bo'ladi: siz Claude Duet'da gaplashasiz, Claude esa
+Jarvis orqali telefonda ilova ochadi, budilnik qo'yadi, qo'ng'iroq qiladi va hokazo.
 
 Arxitektura va reja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Nimalar qila oladi (v0.1)
+## Ikki rejim
 
-- O'zbekcha (yoki ruscha, inglizcha) gapni tinglab, Claude bilan javob beradi va ovoz chiqarib o'qiydi.
-- Ilovalarni nomi bo'yicha ochadi: "Telegramni och".
-- Budilnik va taymer qo'yadi: "Ertalab yettiga budilnik qo'y".
-- Fonarni yoqadi/o'chiradi, ovoz balandligini o'zgartiradi, batareyani aytadi.
-- Kontaktga yoki raqamga qo'ng'iroq qiladi va SMS yuboradi: "Alisherga qo'ng'iroq qil",
-  "Onamga SMS yoz: kechroq boraman". Har safar Jarvis kimga (ism va raqam) va nima ketishini
-  o'qib beradi va siz "ha" demaguningizcha hech narsa qilmaydi. "Yo'q" yoki boshqa gap bekor qiladi.
-  Bu tekshiruv kodda, Claude uni chetlab o'ta olmaydi.
-- Brauzerda sayt yoki qidiruv ochadi.
-- Internetdan qidirib javob beradi (yangiliklar, ob-havo, kurs).
-- Suzuvchi tugma: istalgan ilovada bosib gapirasiz. Tugma rangi: ko'k kutyapti,
-  qizil tinglayapti, sariq o'ylayapti, yashil gapiryapti.
-- Telefonning yordamchi tugmasi (Home'ni uzoq bosish) orqali ochilishi mumkin.
+1. **Claude Duet orqali (asosiy).** Siz Claude Duet ilovasida Claude bilan gaplashasiz
+   (yozib yoki ovozli qo'ng'iroqda). Claude telefoningizda amallarni Jarvis orqali bajaradi.
+   API kaliti kerak emas: Claude obunangiz ishlatiladi.
+2. **O'z API kalitingiz bilan (ixtiyoriy).** Jarvis'ning o'z ovozli suhbati: "J" tugmasi,
+   o'zi tinglaydi va o'qib beradi. platform.claude.com kaliti kerak, alohida pullik.
 
-## Telefonda sinash
+## Claude telefonda nima qila oladi
 
-1. **APK'ni oling.** GitHub'da reponing **Actions** bo'limini oching, eng oxirgi
-   yashil "Build APK" ishini tanlang va pastdagi **jarvis-debug-apk** faylini yuklab oling.
-   Zip ichidagi `app-debug.apk`'ni telefonga o'tkazing.
-   (Yoki Android Studio'da shu reponi ochib, telefonga to'g'ridan-to'g'ri o'rnating.)
-2. **O'rnating.** Telefon "noma'lum manbadan o'rnatish"ga ruxsat so'raydi: shu fayl uchun ruxsat bering.
-3. **API kalitini kiriting.** Jarvis'ni oching, **Sozlamalar**'ga Anthropic API kalitini
-   yozing va **Saqlash**'ni bosing. Kalitni [platform.claude.com](https://platform.claude.com)
-   (Claude Console) dan olasiz; API foydalanish uchun alohida pul to'lanadi.
-4. **Gapiring.** **Gapirish** tugmasini bosing, mikrofonga ruxsat bering.
-5. **Boshqa ilovalar ustida ishlatish.** **Suzuvchi tugma**'ni bosing va
-   "boshqa ilovalar ustida ko'rsatish"ga ruxsat bering.
-6. **Qo'ng'iroq va SMS.** Sozlamalarda **Qo'ng'iroq va SMS ruxsatlari** tugmasini bosing
-   (kontaktlar, qo'ng'iroq, SMS). SMS oddiy tarif bo'yicha sizning SIM kartangizdan ketadi.
-7. (Ixtiyoriy) Telefon sozlamalarida **Standart ilovalar → Raqamli yordamchi** bo'limida
-   Jarvis'ni tanlash mumkin bo'lsa, tanlang.
+- Ilovani nomi bo'yicha ochish: "Telegramni och".
+- Budilnik va taymer: "Ertalab yettiga budilnik qo'y".
+- Fonar, ovoz balandligi, batareya darajasi.
+- Brauzerda sayt yoki qidiruv ochish.
+- Kontakt qidirish, qo'ng'iroq qilish, SMS yuborish. Har bir qo'ng'iroq va SMS oldidan
+  telefon ekranida kimga (ism va raqam) va nima ketishi yozilgan karta chiqadi.
+  Faqat siz **Ha**'ni bossangiz bajariladi. **Yo'q** yoki 45 soniya javobsiz qolsa, hech narsa qilinmaydi.
+  Bu tekshiruv telefondagi kodda: Claude uni o'zi bosa olmaydi va chetlab o'ta olmaydi.
+  (API rejimida esa ovoz bilan "ha" deysiz.)
 
-Talablar: Android 8.0 yoki yangiroq, internet, telefonda Google ilovasi (nutqni aniqlash uchun).
-O'zbekcha ovozli javob uchun telefonda o'zbek TTS ovozi bo'lishi kerak; bo'lmasa Jarvis ruscha
-yoki standart ovozda o'qiydi.
+## Claude Duet orqali (asosiy rejim)
+
+Bir marta sozlanadi. Uch qism: relay server, telefondagi Jarvis va Claude Duet'dagi konnektor.
+
+### 1. Ikki maxfiy qiymat tayyorlang
+
+- **Parol** (`JARVIS_PASSWORD`): kamida 12 belgi. Claude Duet'ni ulaganda kiritasiz.
+- **Telefon kaliti** (`JARVIS_PHONE_KEY`): kamida 24 belgili tasodifiy matn. Jarvis ilovasiga kiritasiz.
+
+Parollar menejeridagi "parol yaratish" funksiyasi qulay. Ikkalasini xavfsiz joyda saqlang.
+
+### 2. Relay'ni Render'da ishga tushiring (bepul)
+
+1. [render.com](https://render.com) da hisob oching (bepul reja yetadi).
+2. **New → Web Service** ni bosing va **Public Git Repository** ni tanlang:
+   `https://github.com/muslimbe/food-order`
+3. Sozlamalar:
+   - **Branch:** `master`
+   - **Root Directory:** `relay`
+   - **Runtime:** Node
+   - **Build Command:** `npm install`
+   - **Start Command:** `node server.js`
+   - **Instance Type:** Free
+4. **Environment Variables** bo'limiga ikkitasini qo'shing:
+   `JARVIS_PASSWORD` va `JARVIS_PHONE_KEY` (1-qadamdagi qiymatlar).
+5. **Deploy** ni bosing. Tayyor bo'lgach, yuqorida manzil chiqadi, masalan
+   `https://jarvis-relay-xxxx.onrender.com`. Brauzerda shu manzilga `/health` qo'shib
+   ochsangiz, `ok` ko'rinishi kerak.
+
+Bepul Render serveri bir muddat hech kim murojaat qilmasa "uxlaydi". Jarvis telefonda
+ulangan bo'lsa, u doim murojaat qilib turadi, shuning uchun server uyg'oq qoladi.
+Uxlab qolgan bo'lsa, birinchi so'rov bir daqiqagacha cho'zilishi mumkin.
+
+### 3. Telefonda Jarvis'ni ulang
+
+1. Jarvis APK'ni o'rnating (pastdagi "APK'ni olish" bo'limi).
+2. Jarvis'ni oching. **Relay manzili** ga 2-qadamdagi manzilni (`https://...onrender.com`),
+   **Telefon kaliti** ga `JARVIS_PHONE_KEY` ni yozing.
+3. **Ulash** ni bosing va "boshqa ilovalar ustida ko'rsatish"ga ruxsat bering.
+   Ekran chetida kichik nuqta paydo bo'ladi: **yashil** ulangan, **qizil** ulanmagan.
+   Nuqtani surib qo'yish mumkin, bossangiz Jarvis ochiladi.
+4. **Batareya cheklovi** ni bosing va Jarvis'ga fonda ishlashga ruxsat bering,
+   aks holda telefon uni uxlatib qo'yishi mumkin.
+5. **Qo'ng'iroq va SMS ruxsatlari** ni bosing (kontaktlar, qo'ng'iroq, SMS).
+   SMS oddiy tarif bo'yicha sizning SIM kartangizdan ketadi.
+
+### 4. Claude Duet'ga konnektor qo'shing
+
+1. Claude Duet'da **Settings → Plugins** (yoki **Connections**) → **Add custom connector**.
+2. Nomi: `Jarvis`. Manzil: relay manzili va oxiriga `/mcp`, masalan
+   `https://jarvis-relay-xxxx.onrender.com/mcp`.
+3. **Connect** ni bosing. Jarvis kirish sahifasi ochiladi: `JARVIS_PASSWORD` ni kiriting.
+4. Tayyor. Claude'ga yozing yoki ovozli qo'ng'iroqda ayting: "Telefonimda fonarni yoq",
+   "Alisherga SMS yoz: kechroq boraman". Qo'ng'iroq yoki SMS bo'lsa, telefon ekranida
+   **Ha / Yo'q** kartasi chiqadi.
+
+Claude telefon ulanmaganini ko'rsa, "Jarvis ilovasini ochib, ulang" deb aytadi.
+
+## APK'ni olish
+
+1. GitHub'da reponing **Actions** bo'limini oching, eng oxirgi yashil "Build APK" ishini
+   tanlang va pastdagi **jarvis-debug-apk** faylini yuklab oling. Zip ichidagi
+   `app-debug.apk`'ni telefonga o'tkazing. (Yoki Android Studio'da shu reponi ochib,
+   telefonga to'g'ridan-to'g'ri o'rnating.)
+2. O'rnating. Telefon "noma'lum manbadan o'rnatish"ga ruxsat so'raydi: shu fayl uchun ruxsat bering.
+
+Talablar: Android 8.0 yoki yangiroq, internet.
+
+## O'z API kalitingiz bilan (ixtiyoriy rejim)
+
+1. Jarvis'da **API rejimi** ni bosing, Anthropic API kalitini yozing va **Saqlash** ni bosing.
+   Kalitni [platform.claude.com](https://platform.claude.com) dan olasiz; alohida pullik.
+2. **Gapirish** tugmasini bosing, mikrofonga ruxsat bering.
+3. **Suzuvchi tugma**: istalgan ilovada "J" ni bosib gapirasiz. Rangi: ko'k kutyapti,
+   qizil tinglayapti, sariq o'ylayapti, yashil gapiryapti.
+4. Bu rejim internetdan qidirishni ham qila oladi (yangiliklar, ob-havo, kurs).
+5. O'zbekcha ovozli javob uchun telefonda o'zbek TTS ovozi va Google ilovasi (nutqni aniqlash) kerak.
 
 ## Kalitlar haqida
 
-Bu repo ochiq. **API kaliti hech qachon kodga yoki repoga yozilmaydi.** U faqat ilovaning
-sozlamalarida kiritiladi va telefondagi ilova xotirasida saqlanadi. `.gitignore`
+Bu repo ochiq. **Hech qanday kalit yoki parol kodga yoki repoga yozilmaydi.**
+Relay paroli va telefon kaliti faqat Render'ning Environment Variables bo'limida turadi.
+Telefon kaliti va API kaliti faqat ilovaning o'zida kiritiladi va telefon xotirasida saqlanadi. `.gitignore`
 `local.properties`, `.env`, `*.jks`/`*.keystore` kabi fayllarni repoga kiritmaydi.
 
 ## O'zingiz yig'ish

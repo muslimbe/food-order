@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
 import android.view.View
 import android.widget.Button
@@ -92,7 +93,70 @@ class MainActivity : Activity(), VoiceController.Listener {
             p.visibility = if (p.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
 
+        setUpDuet()
         handleAssist(intent)
+    }
+
+    /** Claude Duet mode: the link to the relay. */
+    private fun setUpDuet() {
+        val url = view<EditText>(R.id.relay_url)
+        val key = view<EditText>(R.id.phone_key)
+        val toggle = view<Button>(R.id.bridge_toggle)
+        val bridgeStatus = view<TextView>(R.id.bridge_status)
+        url.setText(settings.relayUrl)
+        key.setText(settings.phoneKey)
+
+        fun refresh() {
+            toggle.text = if (settings.bridgeOn) "Uzish" else "Ulash"
+            bridgeStatus.text = BridgeService.status
+        }
+        BridgeService.listener = { refresh() }
+        refresh()
+
+        toggle.setOnClickListener {
+            if (settings.bridgeOn) {
+                BridgeService.stop(this)
+                refresh()
+                return@setOnClickListener
+            }
+            settings.relayUrl = url.text.toString()
+            settings.phoneKey = key.text.toString()
+            when {
+                !settings.relayUrl.startsWith("https://") ->
+                    bridgeStatus.text = "Relay manzili https:// bilan boshlanishi kerak."
+                settings.phoneKey.length < 24 ->
+                    bridgeStatus.text = "Telefon kaliti kamida 24 belgi bo'lishi kerak."
+                !AndroidSettings.canDrawOverlays(this) -> askOverlay()
+                else -> withMic(needMic = false) {
+                    BridgeService.start(this)
+                    refresh()
+                }
+            }
+        }
+
+        view<Button>(R.id.battery).setOnClickListener {
+            val pm = getSystemService(PowerManager::class.java)!!
+            if (pm.isIgnoringBatteryOptimizations(packageName)) {
+                Toast.makeText(this, "Batareya cheklovi allaqachon o'chirilgan", Toast.LENGTH_SHORT).show()
+            } else {
+                startActivity(
+                    Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+                )
+            }
+        }
+
+        // Bring the link back if it was on before the app or phone restarted.
+        if (settings.bridgeOn && AndroidSettings.canDrawOverlays(this)) BridgeService.start(this)
+    }
+
+    private fun askOverlay() {
+        Toast.makeText(this, "Jarvis uchun \"boshqa ilovalar ustida ko'rsatish\"ga ruxsat bering", Toast.LENGTH_LONG).show()
+        startActivity(Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+    }
+
+    override fun onDestroy() {
+        BridgeService.listener = null
+        super.onDestroy()
     }
 
     private fun <T : View> view(id: Int): T = findViewById<T>(id)!!
@@ -140,10 +204,7 @@ class MainActivity : Activity(), VoiceController.Listener {
 
     private fun startOverlay() {
         if (!AndroidSettings.canDrawOverlays(this)) {
-            Toast.makeText(this, "Jarvis uchun \"boshqa ilovalar ustida ko'rsatish\"ga ruxsat bering", Toast.LENGTH_LONG).show()
-            startActivity(
-                Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
-            )
+            askOverlay()
             return
         }
         withMic {
@@ -155,9 +216,9 @@ class MainActivity : Activity(), VoiceController.Listener {
     private var pendingAction: (() -> Unit)? = null
 
     /** Runs [action] once the microphone (and on Android 13+, notification) permission is granted. */
-    private fun withMic(action: () -> Unit) {
+    private fun withMic(needMic: Boolean = true, action: () -> Unit) {
         val needed = buildList {
-            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            if (needMic && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 add(Manifest.permission.RECORD_AUDIO)
             }
             if (Build.VERSION.SDK_INT >= 33 &&
@@ -173,13 +234,14 @@ class MainActivity : Activity(), VoiceController.Listener {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 2) {
             val ok = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
-            status.text = if (ok) "Qo'ng'iroq va SMS yoqildi. Har biridan oldin \"ha\" deyishingizni kutaman."
+            status.text = if (ok) "Qo'ng'iroq va SMS yoqildi. Har biridan oldin sizning \"ha\"ingizni kutaman."
             else "Ba'zi ruxsatlar berilmadi: qo'ng'iroq yoki SMS ishlamasligi mumkin."
             return
         }
-        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val action = pendingAction
         pendingAction = null
-        if (mic) action?.invoke() else status.text = "Jarvis ishlashi uchun mikrofon ruxsati kerak."
+        val askedMic = Manifest.permission.RECORD_AUDIO in permissions
+        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (!askedMic || mic) action?.invoke() else status.text = "Jarvis ishlashi uchun mikrofon ruxsati kerak."
     }
 }

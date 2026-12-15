@@ -25,7 +25,70 @@
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sozlamalar" />
+            android:text="API rejimi" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/duet_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Claude Duet orqali (asosiy rejim)"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/relay_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Relay manzili (https://....onrender.com)"
+            android:importantForAutofill="no"
+            android:inputType="textUri" />
+
+        <EditText
+            android:id="@+id/phone_key"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Telefon kaliti (JARVIS_PHONE_KEY)"
+            android:importantForAutofill="no"
+            android:inputType="textPassword" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/bridge_toggle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ulash" />
+
+            <Button
+                android:id="@+id/battery"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Batareya cheklovi" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/phone_perms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Qo'ng'iroq va SMS ruxsatlari" />
+
+        <TextView
+            android:id="@+id/bridge_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#666666" />
     </LinearLayout>
 
     <LinearLayout
@@ -33,7 +96,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:visibility="gone"
         android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ixtiyoriy: o'z API kalitingiz bilan ovozli rejim (alohida pullik)" />
 
         <EditText
             android:id="@+id/api_key"
@@ -81,12 +150,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Internetdan qidirish (yangiliklar, ob-havo)" />
-
-        <Button
-            android:id="@+id/phone_perms"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Qo'ng'iroq va SMS ruxsatlari" />
 
         <Button
             android:id="@+id/save"

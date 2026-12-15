@@ -7,6 +7,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Claude Duet mode: a link to the relay that stays open in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- Calls and SMS: each one runs only after the user says "ha". -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -67,5 +71,14 @@
             android:name=".OverlayService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".BridgeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a user-started link to the user's own relay so Claude can run phone actions they ask for; calls and SMS wait for an on-screen yes." />
+        </service>
     </application>
 </manifest>

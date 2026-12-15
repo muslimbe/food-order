@@ -1,0 +1,15 @@
+{
+  "name": "jarvis-relay",
+  "version": "0.2.0",
+  "description": "MCP server that lets Claude (Claude Duet) control the Jarvis app on an Android phone.",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

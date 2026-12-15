@@ -7,7 +7,30 @@ To'liq Android operatsion tizimi (custom ROM) juda katta ish va telefonni
 "root"lashni talab qiladi, shuning uchun birinchi versiya oddiy Android ilova
 sifatida qurildi. U boshqa ilovalar ochiq turganda ham suzuvchi tugma orqali ishlaydi.
 
-## Qanday ishlaydi
+## Asosiy rejim: Claude Duet + MCP
+
+```
+ Siz ──gap/yozuv──> Claude Duet ──MCP (HTTPS, OAuth)──> relay/server.js (Render)
+                                                           │  navbat
+                              Jarvis BridgeService <──long-poll──┘
+                                     │  natija ──> /phone/result ──> Claude
+                                     ▼
+                     AndroidDeviceActions / PhoneActions
+                     (qo'ng'iroq va SMS: ekranda Ha / Yo'q kartasi)
+```
+
+- `relay/server.js`: MCP Streamable HTTP serveri (JSON javoblar). Claude'ning custom
+  connector'i uchun OAuth 2.1: dinamik ro'yxatdan o'tish, PKCE (S256), parol bilan kirish sahifasi,
+  imzolangan tokenlar (kirish 1 soat, yangilash 90 kun). Kirish urinishlari cheklangan
+  (15 daqiqada 5 xato). Tashqi kutubxonasiz, Node 18+.
+- `relay/tools.js`: Claude ko'radigan 13 ta tool (12 ta telefon amali va `phone_status`).
+- `BridgeService.kt`: telefonda foreground service. Relay'dan ish kutadi (long-poll),
+  bajaradi va natijani qaytaradi. Ekranda kichik nuqta (yashil/qizil) turadi: Android 15
+  fon ilovaga boshqa ilovani ochishga faqat uning oynasi ko'rinib turganda ruxsat beradi.
+- `ConfirmOverlay.kt`: qo'ng'iroq va SMS uchun Ha / Yo'q kartasi. Savol matnini kod
+  o'zi tuzadi (ism, raqam, SMS matni). Javob 45 soniyada bo'lmasa, bekor bo'ladi.
+
+## Ixtiyoriy rejim: o'z API kaliti bilan
 
 ```
  Mikrofon ──> SpeechRecognizer ──> matn ──> JarvisBrain ──> Claude API
@@ -29,7 +52,9 @@ sifatida qurildi. U boshqa ilovalar ochiq turganda ham suzuvchi tugma orqali ish
 | `Confirm.kt` | Foydalanuvchi javobi aniq "ha" yoki "yo'q" ekanini kodda aniqlaydi. |
 | `OverlayService.kt` | Har qanday ilova ustida turadigan suzuvchi "J" tugmasi (foreground service). |
 | `MainActivity.kt` | Asosiy ekran: suhbat, sozlamalar, ruxsatlar. Telefon yordamchisi sifatida ham ochiladi. |
-| `Settings.kt` | API kaliti, model, til: faqat telefonda saqlanadi. |
+| `BridgeService.kt` | Claude Duet rejimi: relay bilan aloqa, tool'larni bajarish. |
+| `ConfirmOverlay.kt` | Qo'ng'iroq va SMS uchun ekrandagi Ha / Yo'q kartasi. |
+| `Settings.kt` | Relay manzili, telefon kaliti, API kaliti, model, til: faqat telefonda saqlanadi. |
 
 ## Texnologiyalar
 
@@ -44,7 +69,12 @@ sifatida qurildi. U boshqa ilovalar ochiq turganda ham suzuvchi tugma orqali ish
 ## Xavfsizlik
 
 - Repo ochiq (public), shuning uchun hech qanday kalit repoga yozilmaydi.
-  API kaliti ilovaning o'zida kiritiladi va faqat telefondagi ilova xotirasida turadi.
+  Relay paroli va telefon kaliti serverning environment variables'ida, telefon kaliti va
+  API kaliti esa faqat telefondagi ilova xotirasida turadi.
+- Relay'ga Claude faqat siz parol bilan kirib ruxsat bergandan keyin ulanadi.
+  Telefon relay'ga alohida uzun kalit bilan ulanadi.
+- Claude Duet rejimida qo'ng'iroq va SMS faqat siz telefon ekranida **Ha** ni bosganingizdan
+  keyin bajariladi. Buni Claude ham, relay ham chetlab o'ta olmaydi.
 - Qo'ng'iroq va SMS: Claude faqat amalni tayyorlaydi. Ilova ism, raqam va matnni o'zi o'qib beradi,
   keyingi gapingizni kodda tekshiradi va faqat aniq "ha" bo'lsa bajaradi. Tasdiq 2 daqiqadan keyin eskiradi.
 

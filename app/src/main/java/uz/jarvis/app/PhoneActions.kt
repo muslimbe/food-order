@@ -35,7 +35,7 @@ class PhoneActions(private val context: Context, private val onPending: (Pending
         val contact = resolve(target) ?: return lastError
         onPending(
             PendingAction(
-                question = "${contact.name}, ${spell(contact.number)} raqamiga qo'ng'iroq qilaymi? Ha yoki yo'q deng.",
+                question = "${contact.name}, ${spell(contact.number)} raqamiga qo'ng'iroq qilaymi?",
                 doneNote = "${contact.name} (${contact.number}) raqamiga qo'ng'iroq qilindi.",
                 run = {
                     context.startActivity(
@@ -55,7 +55,7 @@ class PhoneActions(private val context: Context, private val onPending: (Pending
         val contact = resolve(target) ?: return lastError
         onPending(
             PendingAction(
-                question = "${contact.name}ga shu SMSni yuboraymi: $message. Ha yoki yo'q deng.",
+                question = "${contact.name}ga shu SMSni yuboraymi: $message",
                 doneNote = "${contact.name} (${contact.number}) raqamiga SMS yuborildi: \"$message\".",
                 run = {
                     val sms = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(SmsManager::class.java)!!
@@ -138,7 +138,7 @@ class PhoneActions(private val context: Context, private val onPending: (Pending
 
     companion object {
         const val PENDING_NOTE =
-            "Hali bajarilmadi. Ilova foydalanuvchidan o'zi tasdiq so'raydi va ism, raqam va matnni o'qib beradi. " +
+            "Hali bajarilmadi. Ilova foydalanuvchidan o'zi tasdiq so'raydi va ism, raqam va matnni ko'rsatadi. " +
                 "Sen hech narsa qo'shma va tasdiq so'rama."
 
         private val CYR = mapOf(

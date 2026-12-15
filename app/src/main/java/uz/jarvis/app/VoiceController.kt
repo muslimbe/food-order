@@ -164,7 +164,7 @@ class VoiceController(private val context: Context) : RecognitionListener {
             main.post {
                 // A call or SMS was prepared: ask with the app's own words, then listen for the answer.
                 pending?.let {
-                    reply = it.question
+                    reply = it.question + " Ha yoki yo'q deng."
                     listenAfterSpeech = true
                 }
                 say(reply)
