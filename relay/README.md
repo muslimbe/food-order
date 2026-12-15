@@ -22,6 +22,9 @@ Jarvis ilovasi ──natija─────────────────�
 Ikkalasi ham uzun va tasodifiy bo'lsin (masalan parollar menejeridagi "parol yaratish" bilan).
 Ularni hech kimga va hech qayerga, shu jumladan GitHub'ga yozmang.
 
+O'z serveringizda: `cp .env.example .env`, qiymatlarni yozing va `docker compose up -d --build`.
+Caddy HTTPS sertifikatini o'zi oladi (domen serverga qaratilgan, 80 va 443 portlar ochiq bo'lishi kerak).
+
 Sinov: `node test.js` (serverni vaqtinchalik ishga tushirib, kirish va telefon yo'lini tekshiradi).
 
 Ishga tushirish va Claude Duet'ga ulash bo'yicha qadamlar: asosiy [README](../README.md#claude-duet-orqali-asosiy-rejim).

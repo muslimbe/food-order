@@ -37,7 +37,51 @@ Bir marta sozlanadi. Uch qism: relay server, telefondagi Jarvis va Claude Duet'd
 
 Parollar menejeridagi "parol yaratish" funksiyasi qulay. Ikkalasini xavfsiz joyda saqlang.
 
-### 2. Relay'ni Render'da ishga tushiring (bepul)
+### 2. Relay'ni ishga tushiring
+
+Ikki yo'ldan birini tanlang: o'z serveringiz (masalan Hetzner VPS) yoki bepul Render.
+
+#### 2A. O'z serveringizda (Hetzner VPS)
+
+Kerak bo'ladi:
+- **Domen yoki subdomen**, masalan `jarvis.sizningdomen.uz`, uning **A yozuvi** serveringiz IP manziliga
+  qaratilgan bo'lsin (domen sotib olgan joyingizning DNS sozlamalarida). Domen bo'lmasa, vaqtincha
+  `1-2-3-4.sslip.io` ko'rinishidagi manzilni ishlatsa bo'ladi: IP'dagi nuqtalar o'rniga chiziqcha
+  (masalan IP `95.217.10.20` bo'lsa, `95-217-10-20.sslip.io`).
+- Serverda **80 va 443 portlar ochiq** bo'lsin. Hetzner Cloud Firewall ishlatsangiz, unda ham
+  TCP 80 va 443 ga ruxsat qo'shing. Bu portlarni boshqa dastur (masalan nginx) band qilmagan bo'lsin.
+- HTTPS sertifikatini Caddy o'zi oladi va yangilab turadi. Claude konnektori faqat https bilan ishlaydi.
+
+SSH orqali serverga kirib, quyidagilarni ketma-ket bajaring:
+
+```
+# 1) Docker (agar o'rnatilmagan bo'lsa)
+curl -fsSL https://get.docker.com | sh
+
+# 2) Kodni oling
+git clone https://github.com/muslimbe/food-order.git
+cd food-order/relay
+
+# 3) Sozlamalar fayli
+cp .env.example .env
+openssl rand -hex 24      # chiqqan matnni JARVIS_PHONE_KEY ga qo'ying
+nano .env                 # JARVIS_DOMAIN, JARVIS_PASSWORD, JARVIS_PHONE_KEY ni yozing, saqlang
+
+# 4) Ishga tushiring
+docker compose up -d --build
+
+# 5) Tekshiring (bir-ikki daqiqadan keyin "ok" chiqishi kerak)
+curl https://SIZNING-DOMENINGIZ/health
+```
+
+`ufw` yoqilgan bo'lsa, portlarni oching: `ufw allow 80/tcp && ufw allow 443/tcp`.
+
+Keyinchalik yangilash: `cd food-order && git pull && cd relay && docker compose up -d --build`.
+Loglarni ko'rish: `docker compose logs -f`.
+
+Relay manzilingiz: `https://SIZNING-DOMENINGIZ` (Claude Duet uchun oxiriga `/mcp` qo'shiladi).
+
+#### 2B. Render'da (bepul)
 
 1. [render.com](https://render.com) da hisob oching (bepul reja yetadi).
 2. **New → Web Service** ni bosing va **Public Git Repository** ni tanlang:
@@ -62,7 +106,7 @@ Uxlab qolgan bo'lsa, birinchi so'rov bir daqiqagacha cho'zilishi mumkin.
 ### 3. Telefonda Jarvis'ni ulang
 
 1. Jarvis APK'ni o'rnating (pastdagi "APK'ni olish" bo'limi).
-2. Jarvis'ni oching. **Relay manzili** ga 2-qadamdagi manzilni (`https://...onrender.com`),
+2. Jarvis'ni oching. **Relay manzili** ga 2-qadamdagi manzilni (`https://...`),
    **Telefon kaliti** ga `JARVIS_PHONE_KEY` ni yozing.
 3. **Ulash** ni bosing va "boshqa ilovalar ustida ko'rsatish"ga ruxsat bering.
    Ekran chetida kichik nuqta paydo bo'ladi: **yashil** ulangan, **qizil** ulanmagan.
@@ -107,7 +151,8 @@ Talablar: Android 8.0 yoki yangiroq, internet.
 ## Kalitlar haqida
 
 Bu repo ochiq. **Hech qanday kalit yoki parol kodga yoki repoga yozilmaydi.**
-Relay paroli va telefon kaliti faqat Render'ning Environment Variables bo'limida turadi.
+Relay paroli va telefon kaliti faqat serverda turadi: Render'ning Environment Variables
+bo'limida yoki o'z serveringizdagi `relay/.env` faylida (u `.gitignore` orqali repoga kirmaydi).
 Telefon kaliti va API kaliti faqat ilovaning o'zida kiritiladi va telefon xotirasida saqlanadi. `.gitignore`
 `local.properties`, `.env`, `*.jks`/`*.keystore` kabi fayllarni repoga kiritmaydi.
 

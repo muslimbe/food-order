@@ -1,0 +1,4 @@
+# Caddy gets and renews the HTTPS certificate for JARVIS_DOMAIN by itself.
+{$JARVIS_DOMAIN} {
+	reverse_proxy relay:8787
+}

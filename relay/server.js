@@ -118,7 +118,8 @@ function loginFailed(ip) {
   f.until = Date.now() + 15 * 60 * 1000;
   failures.set(ip, f);
 }
-const clientIp = (req) => (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+// The last entry is the one our own proxy (Render or Caddy) added; earlier ones come from the client and can be faked.
+const clientIp = (req) => (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",").pop().trim();
 
 // ---------- the phone link ----------
 

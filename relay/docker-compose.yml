@@ -1,0 +1,31 @@
+# Jarvis relay on your own server, with HTTPS from Caddy.
+# Values come from the .env file next to this one (see .env.example); it is never committed.
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    environment:
+      JARVIS_PASSWORD: ${JARVIS_PASSWORD:?set JARVIS_PASSWORD in .env}
+      JARVIS_PHONE_KEY: ${JARVIS_PHONE_KEY:?set JARVIS_PHONE_KEY in .env}
+      PUBLIC_URL: https://${JARVIS_DOMAIN:?set JARVIS_DOMAIN in .env}
+    expose:
+      - "8787"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - relay
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      JARVIS_DOMAIN: ${JARVIS_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
