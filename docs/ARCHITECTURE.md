@@ -25,6 +25,8 @@ sifatida qurildi. U boshqa ilovalar ochiq turganda ham suzuvchi tugma orqali ish
 | `brain/JarvisBrain.kt` | Suhbatni saqlaydi, Claude'ga yuboradi, tool chaqiruvlarini bajaradi. Android'ga bog'liq emas. |
 | `AndroidDeviceActions.kt` | Claude so'ragan telefon amallarini bajaradi. |
 | `VoiceController.kt` | Tinglash, o'ylash, gapirish sikli. Butun ilova uchun bitta. |
+| `PhoneActions.kt` | Kontakt qidirish, qo'ng'iroq va SMS'ni tayyorlash. Bajarish faqat tasdiqdan keyin. |
+| `Confirm.kt` | Foydalanuvchi javobi aniq "ha" yoki "yo'q" ekanini kodda aniqlaydi. |
 | `OverlayService.kt` | Har qanday ilova ustida turadigan suzuvchi "J" tugmasi (foreground service). |
 | `MainActivity.kt` | Asosiy ekran: suhbat, sozlamalar, ruxsatlar. Telefon yordamchisi sifatida ham ochiladi. |
 | `Settings.kt` | API kaliti, model, til: faqat telefonda saqlanadi. |
@@ -43,12 +45,13 @@ sifatida qurildi. U boshqa ilovalar ochiq turganda ham suzuvchi tugma orqali ish
 
 - Repo ochiq (public), shuning uchun hech qanday kalit repoga yozilmaydi.
   API kaliti ilovaning o'zida kiritiladi va faqat telefondagi ilova xotirasida turadi.
-- Jarvis hech kimga o'zi xabar yubormaydi va qo'ng'iroq qilmaydi: raqamni faqat teruvchida ochadi.
+- Qo'ng'iroq va SMS: Claude faqat amalni tayyorlaydi. Ilova ism, raqam va matnni o'zi o'qib beradi,
+  keyingi gapingizni kodda tekshiradi va faqat aniq "ha" bo'lsa bajaradi. Tasdiq 2 daqiqadan keyin eskiradi.
 
 ## Keyingi qadamlar
 
 1. "Hey Jarvis" uyg'otish so'zi (masalan Porcupine yoki Vosk bilan, doimiy tinglash).
 2. Rasmiy "Digital assistant app" sifatida ro'yxatdan o'tish (VoiceInteractionService).
 3. Ekrandagi narsalarni o'qish va bosish uchun Accessibility Service (eng kuchli, lekin ehtiyotkorlik talab qiladi).
-4. Xabar yozish, kalendar, kontaktlar (har biri tasdiqlash bilan).
+4. Telegram xabarlari, kalendar (har biri tasdiqlash bilan).
 5. Imzolangan release APK va avtomatik yangilanish.

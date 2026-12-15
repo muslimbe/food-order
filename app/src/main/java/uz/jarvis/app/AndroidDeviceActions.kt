@@ -14,7 +14,10 @@ import uz.jarvis.app.brain.DeviceActions
 import uz.jarvis.app.brain.ToolOutcome
 
 /** Runs the phone actions that Claude asks for. Each one only opens or sets something on this phone. */
-class AndroidDeviceActions(private val context: Context) : DeviceActions {
+class AndroidDeviceActions(
+    private val context: Context,
+    private val phone: PhoneActions,
+) : DeviceActions {
 
     override fun execute(name: String, input: Map<String, Any?>): ToolOutcome = when (name) {
         "open_app" -> openApp(input.str("app_name"))
@@ -44,6 +47,9 @@ class AndroidDeviceActions(private val context: Context) : DeviceActions {
             Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(input.str("phone_number")))),
             "Raqam teruvchida ochildi; qo'ng'iroqni foydalanuvchi o'zi bosadi.",
         )
+        "find_contact" -> phone.findContacts(input.str("name"))
+        "call_contact" -> phone.prepareCall(input.str("contact"))
+        "send_sms" -> phone.prepareSms(input.str("contact"), input.str("message"))
         "flashlight" -> flashlight(input["on"] == true)
         "get_battery" -> battery()
         "set_volume" -> volume(input.int("percent"))

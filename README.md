@@ -11,7 +11,11 @@ Arxitektura va reja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Ilovalarni nomi bo'yicha ochadi: "Telegramni och".
 - Budilnik va taymer qo'yadi: "Ertalab yettiga budilnik qo'y".
 - Fonarni yoqadi/o'chiradi, ovoz balandligini o'zgartiradi, batareyani aytadi.
-- Brauzerda sayt yoki qidiruv ochadi, raqamni teruvchida ochadi (qo'ng'iroqni o'zingiz bosasiz).
+- Kontaktga yoki raqamga qo'ng'iroq qiladi va SMS yuboradi: "Alisherga qo'ng'iroq qil",
+  "Onamga SMS yoz: kechroq boraman". Har safar Jarvis kimga (ism va raqam) va nima ketishini
+  o'qib beradi va siz "ha" demaguningizcha hech narsa qilmaydi. "Yo'q" yoki boshqa gap bekor qiladi.
+  Bu tekshiruv kodda, Claude uni chetlab o'ta olmaydi.
+- Brauzerda sayt yoki qidiruv ochadi.
 - Internetdan qidirib javob beradi (yangiliklar, ob-havo, kurs).
 - Suzuvchi tugma: istalgan ilovada bosib gapirasiz. Tugma rangi: ko'k kutyapti,
   qizil tinglayapti, sariq o'ylayapti, yashil gapiryapti.
@@ -30,7 +34,9 @@ Arxitektura va reja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 4. **Gapiring.** **Gapirish** tugmasini bosing, mikrofonga ruxsat bering.
 5. **Boshqa ilovalar ustida ishlatish.** **Suzuvchi tugma**'ni bosing va
    "boshqa ilovalar ustida ko'rsatish"ga ruxsat bering.
-6. (Ixtiyoriy) Telefon sozlamalarida **Standart ilovalar → Raqamli yordamchi** bo'limida
+6. **Qo'ng'iroq va SMS.** Sozlamalarda **Qo'ng'iroq va SMS ruxsatlari** tugmasini bosing
+   (kontaktlar, qo'ng'iroq, SMS). SMS oddiy tarif bo'yicha sizning SIM kartangizdan ketadi.
+7. (Ixtiyoriy) Telefon sozlamalarida **Standart ilovalar → Raqamli yordamchi** bo'limida
    Jarvis'ni tanlash mumkin bo'lsa, tanlang.
 
 Talablar: Android 8.0 yoki yangiroq, internet, telefonda Google ilovasi (nutqni aniqlash uchun).

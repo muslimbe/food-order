@@ -61,6 +61,18 @@ class MainActivity : Activity(), VoiceController.Listener {
                 else -> R.id.lang_uz
             }
         )
+        view<Button>(R.id.phone_perms).setOnClickListener {
+            val missing = listOf(
+                Manifest.permission.READ_CONTACTS,
+                Manifest.permission.CALL_PHONE,
+                Manifest.permission.SEND_SMS,
+            ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+            if (missing.isEmpty()) {
+                Toast.makeText(this, "Ruxsatlar allaqachon berilgan", Toast.LENGTH_SHORT).show()
+            } else {
+                requestPermissions(missing.toTypedArray(), 2)
+            }
+        }
         view<Button>(R.id.save).setOnClickListener {
             settings.apiKey = key.text.toString()
             settings.model = model.text.toString()
@@ -159,6 +171,12 @@ class MainActivity : Activity(), VoiceController.Listener {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 2) {
+            val ok = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+            status.text = if (ok) "Qo'ng'iroq va SMS yoqildi. Har biridan oldin \"ha\" deyishingizni kutaman."
+            else "Ba'zi ruxsatlar berilmadi: qo'ng'iroq yoki SMS ishlamasligi mumkin."
+            return
+        }
         val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val action = pendingAction
         pendingAction = null

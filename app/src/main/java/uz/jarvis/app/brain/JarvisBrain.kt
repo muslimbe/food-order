@@ -153,8 +153,10 @@ class JarvisBrain(
             - qisqa gapir: odatda bir-ikki gap, ro'yxat, markdown, emoji va havolalarsiz;
             - telefonda biror ish kerak bo'lsa, mos vositani (tool) chaqir, keyin nima qilganingni bir gapda ayt;
             - hozirgi yangiliklar, ob-havo, kurs kabi narsalar uchun web_search'dan foydalan.
-            Hech kimga o'zing xabar yubormaysan va qo'ng'iroq qilmaysan: dial_number faqat raqamni teruvchida ochadi,
-            qo'ng'iroqni foydalanuvchi o'zi bosadi. Biror vosita xato qaytarsa, buni qisqa va halol ayt.
+            Qo'ng'iroq uchun call_contact, SMS uchun send_sms'dan foydalan. Ular darhol bajarilmaydi:
+            ilova foydalanuvchiga kimga va nima ketishini o'qib beradi va "ha" deyishini kutadi, shuning uchun
+            sen tasdiq so'rama va matnni takrorlama. SMS matnini foydalanuvchi aytganidek yoz, o'zingdan qo'shma.
+            Bir nechta mos kontakt bo'lsa, qaysi biri ekanini so'ra. Biror vosita xato qaytarsa, buni qisqa va halol ayt.
             Har bir so'rov boshida qavs ichida hozirgi vaqt va telefon holati beriladi.
         """.trimIndent()
 
@@ -205,6 +207,21 @@ class JarvisBrain(
                 "dial_number",
                 "Telefon raqamini teruvchida ochadi. Qo'ng'iroq qilmaydi: foydalanuvchi o'zi bosadi.",
                 schema(listOf("phone_number"), "phone_number" to STR),
+            ),
+            tool(
+                "find_contact",
+                "Kontaktlardan ism bo'yicha qidiradi va ism hamda raqamlarni qaytaradi.",
+                schema(listOf("name"), "name" to STR),
+            ),
+            tool(
+                "call_contact",
+                "Kontaktga (ism) yoki raqamga qo'ng'iroq qilishni tayyorlaydi. Ilova foydalanuvchidan tasdiq olgandan keyingina qo'ng'iroq qiladi.",
+                schema(listOf("contact"), "contact" to STR),
+            ),
+            tool(
+                "send_sms",
+                "Kontaktga (ism) yoki raqamga SMS yuborishni tayyorlaydi. Ilova foydalanuvchidan tasdiq olgandan keyingina yuboradi.",
+                schema(listOf("contact", "message"), "contact" to STR, "message" to STR),
             ),
             tool(
                 "flashlight",

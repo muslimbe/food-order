@@ -83,6 +83,12 @@
             android:text="Internetdan qidirish (yangiliklar, ob-havo)" />
 
         <Button
+            android:id="@+id/phone_perms"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Qo'ng'iroq va SMS ruxsatlari" />
+
+        <Button
             android:id="@+id/save"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
