@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Matn Ovoz</string>
+    <string name="share_label">Ovoz chiqarib o\'qish</string>
+    <string name="input_hint">Matnni shu yerga yozing yoki joylang</string>
+    <string name="paste">Joylash</string>
+    <string name="clear">Tozalash</string>
+    <string name="play">O\'qish</string>
+    <string name="pause">Pauza</string>
+    <string name="resume">Davom etish</string>
+    <string name="stop">To\'xtatish</string>
+    <string name="rate">Tezlik</string>
+    <string name="pitch">Ohang</string>
+    <string name="reset">Odatiy qilish</string>
+    <string name="engine">Ovoz dvijogi</string>
+    <string name="voice">Ovoz va til</string>
+    <string name="save">Audio faylga saqlash (WAV)</string>
+    <string name="install_data">Ovoz yuklash</string>
+    <string name="tts_settings">TTS sozlamalari</string>
+    <string name="engine_loading">Ovoz dvijogi tayyorlanmoqda…</string>
+    <string name="idle">Tayyor</string>
+    <string name="reading">O\'qilmoqda: %1$d / %2$d</string>
+    <string name="paused_at">Pauza: %1$d / %2$d</string>
+    <string name="saving">Saqlanmoqda: %1$d / %2$d</string>
+    <string name="no_voices">Ovozlar topilmadi</string>
+    <string name="empty_text">Avval matn kiriting.</string>
+    <string name="clipboard_empty">Buferda matn yo\'q.</string>
+    <string name="cannot_open">Bu sozlamani ochib bo\'lmadi.</string>
+    <string name="uzbek_note">Bu dvijokda o\'zbekcha ovoz yo\'q. Google TTS o\'zbek tilini qo\'llamaydi. O\'zbekcha o\'qitish uchun o\'zbek ovozi bor dvijok o\'rnatib, shu yerda tanlang. Keyingi bosqichda server orqali tabiiyroq o\'zbekcha ovoz qo\'shiladi.</string>
+</resources>
