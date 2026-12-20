@@ -26,4 +26,12 @@
     <string name="clipboard_empty">Buferda matn yo\'q.</string>
     <string name="cannot_open">Bu sozlamani ochib bo\'lmadi.</string>
     <string name="uzbek_note">Bu dvijokda o\'zbekcha ovoz yo\'q. Google TTS o\'zbek tilini qo\'llamaydi. O\'zbekcha o\'qitish uchun o\'zbek ovozi bor dvijok o\'rnatib, shu yerda tanlang. Keyingi bosqichda server orqali tabiiyroq o\'zbekcha ovoz qo\'shiladi.</string>
+    <string name="install_google_tts">Google ovoz xizmatini o\'rnatish</string>
+    <string name="search_engines">Boshqa ovoz dvijogini qidirish</string>
+    <string name="retry">Qayta urinish</string>
+    <string name="engine_missing_short">Ovoz dvijogi topilmadi</string>
+    <string name="engine_failed_short">Ovoz dvijogi ishga tushmadi</string>
+    <string name="problem_no_engine">Bu qurilmada matnni ovozga aylantiruvchi dvijok o\'rnatilmagan, shuning uchun ilova o\'qiy olmaydi. \"Speech Services by Google\" yoki RHVoice\'ni o\'rnating, keyin shu ilovaga qayting.</string>
+    <string name="problem_init_failed">Ovoz dvijogi ishga tushmadi. Uni TTS sozlamalarida tekshiring yoki boshqa dvijok o\'rnating, keyin \"Qayta urinish\"ni bosing.</string>
+    <string name="problem_timeout">Ovoz dvijogi 10 soniyada javob bermadi. U yo\'q, o\'chirilgan yoki hali yuklanmoqda bo\'lishi mumkin. Dvijok o\'rnating yoki TTS sozlamalarini oching, keyin \"Qayta urinish\"ni bosing.</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.View
@@ -38,6 +39,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var engineSpinner: Spinner
     private lateinit var voiceSpinner: Spinner
     private lateinit var uzbekNote: TextView
+    private lateinit var problemPanel: View
+    private lateinit var problemText: TextView
 
     private var engineIds: List<String> = emptyList()
     private var voiceIds: List<String> = emptyList()
@@ -64,6 +67,8 @@ class MainActivity : AppCompatActivity() {
         engineSpinner = findViewById(R.id.engine)
         voiceSpinner = findViewById(R.id.voice)
         uzbekNote = findViewById(R.id.uzbek_note)
+        problemPanel = findViewById(R.id.engine_problem)
+        problemText = findViewById(R.id.engine_problem_text)
 
         if (savedInstanceState == null) input.setText(vm.savedText)
 
@@ -79,6 +84,11 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        vm.onScreenResumed()
     }
 
     override fun onStop() {
@@ -125,8 +135,27 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.install_data).setOnClickListener {
             open(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
         }
-        findViewById<MaterialButton>(R.id.tts_settings).setOnClickListener {
-            open(Intent("com.android.settings.TTS_SETTINGS"))
+        findViewById<MaterialButton>(R.id.tts_settings).setOnClickListener { openTtsSettings() }
+        findViewById<MaterialButton>(R.id.problem_tts_settings).setOnClickListener { openTtsSettings() }
+        findViewById<MaterialButton>(R.id.retry_engine).setOnClickListener { vm.retryEngine() }
+        findViewById<MaterialButton>(R.id.install_google_tts).setOnClickListener {
+            openStore("market://details?id=$GOOGLE_TTS", "https://play.google.com/store/apps/details?id=$GOOGLE_TTS")
+        }
+        findViewById<MaterialButton>(R.id.search_engines).setOnClickListener {
+            openStore("market://search?q=text%20to%20speech&c=apps", "https://play.google.com/store/search?q=text%20to%20speech&c=apps")
+        }
+    }
+
+    private fun openTtsSettings() {
+        open(Intent("com.android.settings.TTS_SETTINGS"))
+    }
+
+    /** Opens the Play Store app, or the store's web page when the app is missing. */
+    private fun openStore(marketUri: String, webUrl: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(marketUri)))
+        } catch (e: ActivityNotFoundException) {
+            open(Intent(Intent.ACTION_VIEW, Uri.parse(webUrl)))
         }
     }
 
@@ -227,17 +256,32 @@ class MainActivity : AppCompatActivity() {
             updateProgress()
         }
         vm.progress.observe(this) { updateProgress() }
-        vm.ready.observe(this) { ready ->
-            if (!ready) progressText.setText(R.string.engine_loading) else updateProgress()
-        }
+        vm.ready.observe(this) { updateProgress() }
         vm.engines.observe(this) { fillEngines() }
         vm.selectedEngine.observe(this) { fillEngines() }
         vm.voices.observe(this) { fillVoices() }
         vm.selectedVoice.observe(this) { fillVoices() }
         vm.message.observe(this) { shot -> shot.take()?.let { toast(it) } }
+        vm.engineProblem.observe(this) { problem ->
+            problemPanel.visibility = if (problem == null) View.GONE else View.VISIBLE
+            problemText.setText(
+                when (problem) {
+                    EngineProblem.NO_ENGINE -> R.string.problem_no_engine
+                    EngineProblem.INIT_FAILED -> R.string.problem_init_failed
+                    EngineProblem.TIMEOUT, null -> R.string.problem_timeout
+                }
+            )
+            fillVoices()
+            updateProgress()
+        }
     }
 
     private fun updateProgress() {
+        when (vm.engineProblem.value) {
+            EngineProblem.NO_ENGINE -> { progressText.setText(R.string.engine_missing_short); return }
+            EngineProblem.INIT_FAILED, EngineProblem.TIMEOUT -> { progressText.setText(R.string.engine_failed_short); return }
+            null -> Unit
+        }
         if (vm.ready.value != true) {
             progressText.setText(R.string.engine_loading)
             return
@@ -291,5 +335,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(text: String) {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    }
+
+    companion object {
+        private const val GOOGLE_TTS = "com.google.android.tts"
     }
 }

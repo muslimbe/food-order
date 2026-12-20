@@ -2,7 +2,11 @@ package uz.matnovoz
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -20,6 +24,8 @@ class OneShot<T>(private val value: T) {
     private var used = false
     fun take(): T? = if (used) null else { used = true; value }
 }
+
+enum class EngineProblem { NO_ENGINE, INIT_FAILED, TIMEOUT }
 
 class SpeechViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -57,6 +63,13 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
     private val _selectedVoice = MutableLiveData<String?>(null)
     val selectedVoice: LiveData<String?> = _selectedVoice
 
+    /** Why the engine isn't ready, or null when it is ready or still starting. */
+    private val _engineProblem = MutableLiveData<EngineProblem?>(null)
+    val engineProblem: LiveData<EngineProblem?> = _engineProblem
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var currentPackage: String? = null
+
     private val _message = MutableLiveData<OneShot<String>>()
     val message: LiveData<OneShot<String>> = _message
 
@@ -92,20 +105,63 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun startEngine(enginePackage: String?) {
         engine?.release()
+        engine = null
+        mainHandler.removeCallbacksAndMessages(null)
         _ready.value = false
+        _engineProblem.value = null
         _voices.value = emptyList()
+        currentPackage = enginePackage
+
+        // With no TTS engine installed, TextToSpeech may never call back at all.
+        if (installedEnginePackages().isEmpty()) {
+            _engines.value = emptyList()
+            _engineProblem.value = EngineProblem.NO_ENGINE
+            return
+        }
+
         var created: AndroidTtsEngine? = null
         created = AndroidTtsEngine(getApplication<Application>(), enginePackage) init@{ ok ->
             val e = created
             if (e == null || engine !== e) return@init
+            mainHandler.removeCallbacksAndMessages(null)
             if (!ok) {
-                say("Ovoz dvijogi ishga tushmadi. Telefonga TTS dvijogini o'rnating yoki boshqasini tanlang.")
                 _engines.value = e.installedEngines()
+                _engineProblem.value = EngineProblem.INIT_FAILED
                 return@init
             }
+            _engineProblem.value = null
             onEngineReady(e, enginePackage)
         }
         engine = created
+
+        val started = created
+        mainHandler.postDelayed({
+            if (engine === started && _ready.value != true) {
+                _engines.value = started?.installedEngines().orEmpty()
+                _engineProblem.value = EngineProblem.TIMEOUT
+            }
+        }, INIT_TIMEOUT_MS)
+    }
+
+    /** Packages of the TTS engines installed on the phone. */
+    private fun installedEnginePackages(): List<String> {
+        val pm = getApplication<Application>().packageManager
+        val intent = Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE)
+        return runCatching { pm.queryIntentServices(intent, 0).map { it.serviceInfo.packageName } }
+            .getOrDefault(emptyList())
+    }
+
+    /** Tries again, for example after the user installed an engine. */
+    fun retryEngine() {
+        stop()
+        startEngine(currentPackage)
+    }
+
+    /** Called when the screen comes back: picks up an engine installed meanwhile. */
+    fun onScreenResumed() {
+        val problem = _engineProblem.value ?: return
+        if (problem == EngineProblem.NO_ENGINE && installedEnginePackages().isEmpty()) return
+        retryEngine()
     }
 
     private fun onEngineReady(e: AndroidTtsEngine, requestedPackage: String?) {
@@ -180,6 +236,10 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
     fun play(text: String) {
         val e = engine
         if (e == null || _ready.value != true) {
+            if (_engineProblem.value != null) {
+                say("Ovoz dvijogi ishlamayapti. Avval dvijok o'rnating yoki sozlamalarni tekshiring.")
+                return
+            }
             pendingAutoPlay = text
             say("Ovoz dvijogi tayyorlanmoqda...")
             return
@@ -274,6 +334,7 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        mainHandler.removeCallbacksAndMessages(null)
         saveJob?.cancel(true)
         executor.shutdownNow()
         engine?.release()
@@ -286,5 +347,6 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
         private const val KEY_RATE = "rate"
         private const val KEY_PITCH = "pitch"
         private const val KEY_TEXT = "text"
+        private const val INIT_TIMEOUT_MS = 10_000L
     }
 }
