@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
+import uz.matnovoz.engine.GapiringEngine
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Locale
@@ -41,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var uzbekNote: TextView
     private lateinit var problemPanel: View
     private lateinit var problemText: TextView
+    private lateinit var credit: TextView
 
     private var engineIds: List<String> = emptyList()
     private var voiceIds: List<String> = emptyList()
@@ -69,6 +71,8 @@ class MainActivity : AppCompatActivity() {
         uzbekNote = findViewById(R.id.uzbek_note)
         problemPanel = findViewById(R.id.engine_problem)
         problemText = findViewById(R.id.engine_problem_text)
+        credit = findViewById(R.id.credit)
+        credit.text = GapiringEngine.CREDIT
 
         if (savedInstanceState == null) input.setText(vm.savedText)
 
@@ -257,6 +261,10 @@ class MainActivity : AppCompatActivity() {
         }
         vm.progress.observe(this) { updateProgress() }
         vm.ready.observe(this) { updateProgress() }
+        vm.loadingModel.observe(this) { updateProgress() }
+        vm.selectedEngine.observe(this) { id ->
+            credit.visibility = if (id == GapiringEngine.ID) View.VISIBLE else View.GONE
+        }
         vm.engines.observe(this) { fillEngines() }
         vm.selectedEngine.observe(this) { fillEngines() }
         vm.voices.observe(this) { fillVoices() }
@@ -268,6 +276,7 @@ class MainActivity : AppCompatActivity() {
                 when (problem) {
                     EngineProblem.NO_ENGINE -> R.string.problem_no_engine
                     EngineProblem.INIT_FAILED -> R.string.problem_init_failed
+                    EngineProblem.MODEL_FAILED -> R.string.problem_model_failed
                     EngineProblem.TIMEOUT, null -> R.string.problem_timeout
                 }
             )
@@ -279,11 +288,16 @@ class MainActivity : AppCompatActivity() {
     private fun updateProgress() {
         when (vm.engineProblem.value) {
             EngineProblem.NO_ENGINE -> { progressText.setText(R.string.engine_missing_short); return }
-            EngineProblem.INIT_FAILED, EngineProblem.TIMEOUT -> { progressText.setText(R.string.engine_failed_short); return }
+            EngineProblem.INIT_FAILED, EngineProblem.TIMEOUT, EngineProblem.MODEL_FAILED -> {
+                progressText.setText(R.string.engine_failed_short)
+                return
+            }
             null -> Unit
         }
         if (vm.ready.value != true) {
-            progressText.setText(R.string.engine_loading)
+            progressText.setText(
+                if (vm.loadingModel.value == true) R.string.model_loading else R.string.engine_loading
+            )
             return
         }
         val p = vm.progress.value

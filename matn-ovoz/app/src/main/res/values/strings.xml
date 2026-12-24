@@ -34,4 +34,6 @@
     <string name="problem_no_engine">Bu qurilmada matnni ovozga aylantiruvchi dvijok o\'rnatilmagan, shuning uchun ilova o\'qiy olmaydi. \"Speech Services by Google\" yoki RHVoice\'ni o\'rnating, keyin shu ilovaga qayting.</string>
     <string name="problem_init_failed">Ovoz dvijogi ishga tushmadi. Uni TTS sozlamalarida tekshiring yoki boshqa dvijok o\'rnating, keyin \"Qayta urinish\"ni bosing.</string>
     <string name="problem_timeout">Ovoz dvijogi 10 soniyada javob bermadi. U yo\'q, o\'chirilgan yoki hali yuklanmoqda bo\'lishi mumkin. Dvijok o\'rnating yoki TTS sozlamalarini oching, keyin \"Qayta urinish\"ni bosing.</string>
+    <string name="model_loading">O\'zbekcha ovoz modeli ochilmoqda… Birinchi marta bir daqiqagacha vaqt olishi mumkin.</string>
+    <string name="problem_model_failed">Gapiring o\'zbekcha ovoz modeli bu qurilmada ishga tushmadi. Yuqoridagi \"Ovoz dvijogi\" ro\'yxatidan boshqa dvijokni tanlang yoki \"Qayta urinish\"ni bosing.</string>
 </resources>

@@ -12,6 +12,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import uz.matnovoz.engine.AndroidTtsEngine
 import uz.matnovoz.engine.EngineOption
+import uz.matnovoz.engine.GapiringEngine
 import uz.matnovoz.engine.SpeechEngine
 import uz.matnovoz.engine.VoiceOption
 import java.io.File
@@ -25,7 +26,7 @@ class OneShot<T>(private val value: T) {
     fun take(): T? = if (used) null else { used = true; value }
 }
 
-enum class EngineProblem { NO_ENGINE, INIT_FAILED, TIMEOUT }
+enum class EngineProblem { NO_ENGINE, INIT_FAILED, TIMEOUT, MODEL_FAILED }
 
 class SpeechViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -67,6 +68,10 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
     private val _engineProblem = MutableLiveData<EngineProblem?>(null)
     val engineProblem: LiveData<EngineProblem?> = _engineProblem
 
+    /** True while the Gapiring model is being opened (the first time it is unpacked). */
+    private val _loadingModel = MutableLiveData(false)
+    val loadingModel: LiveData<Boolean> = _loadingModel
+
     private val mainHandler = Handler(Looper.getMainLooper())
     private var currentPackage: String? = null
 
@@ -100,47 +105,76 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
-        startEngine(prefs.getString(KEY_ENGINE, null))
+        startEngine(prefs.getString(KEY_ENGINE, null) ?: GapiringEngine.ID)
     }
 
-    private fun startEngine(enginePackage: String?) {
+    private fun startEngine(engineId: String?) {
         engine?.release()
         engine = null
         mainHandler.removeCallbacksAndMessages(null)
         _ready.value = false
         _engineProblem.value = null
         _voices.value = emptyList()
-        currentPackage = enginePackage
+        currentPackage = engineId
+        _engines.value = engineOptions()
+
+        if (engineId == GapiringEngine.ID) {
+            _selectedEngine.value = GapiringEngine.ID
+            _loadingModel.value = true
+            var created: GapiringEngine? = null
+            created = GapiringEngine(getApplication<Application>()) init@{ ok ->
+                val e = created
+                if (e == null || engine !== e) return@init
+                _loadingModel.value = false
+                if (!ok) {
+                    _engineProblem.value = EngineProblem.MODEL_FAILED
+                    return@init
+                }
+                onEngineReady(e, GapiringEngine.ID)
+            }
+            engine = created
+            return
+        }
+        _loadingModel.value = false
 
         // With no TTS engine installed, TextToSpeech may never call back at all.
         if (installedEnginePackages().isEmpty()) {
-            _engines.value = emptyList()
             _engineProblem.value = EngineProblem.NO_ENGINE
             return
         }
 
         var created: AndroidTtsEngine? = null
-        created = AndroidTtsEngine(getApplication<Application>(), enginePackage) init@{ ok ->
+        created = AndroidTtsEngine(getApplication<Application>(), engineId) init@{ ok ->
             val e = created
             if (e == null || engine !== e) return@init
             mainHandler.removeCallbacksAndMessages(null)
             if (!ok) {
-                _engines.value = e.installedEngines()
                 _engineProblem.value = EngineProblem.INIT_FAILED
                 return@init
             }
             _engineProblem.value = null
-            onEngineReady(e, enginePackage)
+            onEngineReady(e, engineId ?: e.defaultEnginePackage())
         }
         engine = created
 
         val started = created
         mainHandler.postDelayed({
             if (engine === started && _ready.value != true) {
-                _engines.value = started?.installedEngines().orEmpty()
                 _engineProblem.value = EngineProblem.TIMEOUT
             }
         }, INIT_TIMEOUT_MS)
+    }
+
+    /** Gapiring first, then the TTS engines installed on the phone. */
+    private fun engineOptions(): List<EngineOption> {
+        val pm = getApplication<Application>().packageManager
+        val intent = Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE)
+        val installed = runCatching {
+            pm.queryIntentServices(intent, 0).map {
+                EngineOption(it.serviceInfo.packageName, it.loadLabel(pm).toString())
+            }
+        }.getOrDefault(emptyList())
+        return (listOf(EngineOption(GapiringEngine.ID, GapiringEngine.LABEL)) + installed).distinctBy { it.id }
     }
 
     /** Packages of the TTS engines installed on the phone. */
@@ -160,13 +194,13 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
     /** Called when the screen comes back: picks up an engine installed meanwhile. */
     fun onScreenResumed() {
         val problem = _engineProblem.value ?: return
+        if (problem == EngineProblem.MODEL_FAILED) return
         if (problem == EngineProblem.NO_ENGINE && installedEnginePackages().isEmpty()) return
         retryEngine()
     }
 
-    private fun onEngineReady(e: AndroidTtsEngine, requestedPackage: String?) {
-        _engines.value = e.installedEngines()
-        _selectedEngine.value = requestedPackage ?: e.defaultEnginePackage()
+    private fun onEngineReady(e: SpeechEngine, selectedId: String?) {
+        _selectedEngine.value = selectedId
 
         val voices = e.voices()
         _voices.value = voices
@@ -342,7 +376,8 @@ class SpeechViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
-        private const val KEY_ENGINE = "engine"
+        // A new key, so the first start of this version uses Gapiring.
+        private const val KEY_ENGINE = "engine_v2"
         private const val KEY_VOICE = "voice"
         private const val KEY_RATE = "rate"
         private const val KEY_PITCH = "pitch"

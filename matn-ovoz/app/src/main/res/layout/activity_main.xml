@@ -272,5 +272,14 @@
                 android:layout_weight="1"
                 android:text="@string/tts_settings" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/credit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:autoLink="web"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>
